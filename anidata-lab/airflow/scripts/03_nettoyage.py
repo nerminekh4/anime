@@ -6,11 +6,17 @@ import sys
 # ============================================
 # CONFIG
 # ============================================
-DATA_DIR = "/opt/airflow/data/raw"
-OUTPUT_DIR = "/opt/airflow/output"
+# Chemins : /opt/airflow dans le conteneur Airflow, sinon le dossier du projet
+# (on peut forcer avec la variable d'environnement ANIDATA_HOME)
+BASE_DIR = os.environ.get("ANIDATA_HOME") or (
+    "/opt/airflow" if os.path.isdir("/opt/airflow/output")
+    else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+)
+DATA_DIR = os.path.join(BASE_DIR, "data", "raw")
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-INPUT_FILE = os.path.join(DATA_DIR, "raw/anime.csv")
+INPUT_FILE = os.path.join(DATA_DIR, "anime.csv")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "anime_cleaned.csv")
 
 # Couleurs terminal
@@ -150,6 +156,18 @@ if score_col:
         warn(f"'{score_col}' : {score_zeros:,} scores de 0 → NaN (pas assez de votes)")
 
 
+# Le format (TV, Movie, OVA...) est une dimension clé : les tableaux de bord
+# regroupent tout par type. Les 37 titres en « Unknown » sont des annonces
+# pas encore diffusées : leur format n'existe pas encore. On garde donc une
+# catégorie explicite plutôt qu'un NaN, sinon ils disparaissent des agrégats
+# et le contrôle de complétude échoue.
+if "type" in df.columns:
+    n_type_nan = df["type"].isna().sum()
+    if n_type_nan > 0:
+        df["type"] = df["type"].fillna("Unknown")
+        info(f"  'type' : {n_type_nan:,} formats inconnus → catégorie explicite 'Unknown'")
+
+
 # ============================================
 # ÉTAPE 4 — CORRECTION DES TYPES DE DONNÉES
 # ============================================
@@ -165,7 +183,7 @@ numeric_candidates = ["episodes", "ranked", "popularity", "members",
 
 conversions = 0
 for col in numeric_candidates:
-    if col in df.columns and df[col].dtype == object:
+    if col in df.columns and (df[col].dtype == object or pd.api.types.is_string_dtype(df[col])):
         before_nan = df[col].isna().sum()
         df[col] = pd.to_numeric(df[col], errors="coerce")
         after_nan = df[col].isna().sum()

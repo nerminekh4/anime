@@ -165,7 +165,7 @@ numeric_candidates = ["episodes", "ranked", "popularity", "members",
 
 conversions = 0
 for col in numeric_candidates:
-    if col in df.columns and df[col].dtype == object:
+    if col in df.columns and (df[col].dtype == object or pd.api.types.is_string_dtype(df[col])):
         before_nan = df[col].isna().sum()
         df[col] = pd.to_numeric(df[col], errors="coerce")
         after_nan = df[col].isna().sum()

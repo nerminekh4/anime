@@ -13,9 +13,15 @@ except ImportError:
 # ============================================
 # CONFIG
 # ============================================
-ES_HOST = "http://localhost:9200"
+ES_HOST = os.environ.get("ES_HOST", "http://localhost:9200")
 INDEX_NAME = "anime"
-INPUT_FILE = os.path.join("output", "anime_gold.json")
+# Chemins : /opt/airflow dans le conteneur Airflow, sinon le dossier du projet
+# (on peut forcer avec la variable d'environnement ANIDATA_HOME)
+BASE_DIR = os.environ.get("ANIDATA_HOME") or (
+    "/opt/airflow" if os.path.isdir("/opt/airflow/output")
+    else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+)
+INPUT_FILE = os.path.join(BASE_DIR, "output", "anime_gold.json")
 BULK_CHUNK_SIZE = 500
 
 class C:
