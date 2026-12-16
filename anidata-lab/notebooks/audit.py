@@ -5,7 +5,7 @@ import sys
 # ============================================
 # CONFIGURATION
 # ============================================
-DATA_DIR = "/opt/airflow/data/raw"  # Chemin vers le dossier data/
+DATA_DIR = "data/raw"  # Chemin vers le dossier data/
 
 # Couleurs terminal
 class C:
@@ -136,7 +136,7 @@ else:
 sous_titre("3.3 Valeurs manquantes DÉGUISÉES")
 nan_deguises = {}
 for col in anime.columns:
-    if anime[col].dtype == object:
+    if (anime[col].dtype == object or pd.api.types.is_string_dtype(anime[col])):
         suspects = anime[col].isin(["Unknown", "unknown", "N/A", "n/a", "-", "None", "none", ""]).sum()
         if suspects > 0:
             nan_deguises[col] = suspects
@@ -243,7 +243,7 @@ for col, count in missing_syn.items():
 
 sous_titre("4.3 Longueur des synopsis")
 for col in synopsis.columns:
-    if synopsis[col].dtype == object:
+    if (synopsis[col].dtype == object or pd.api.types.is_string_dtype(synopsis[col])):
         lengths = synopsis[col].dropna().str.len()
         if lengths.mean() > 50:  # Probablement la colonne synopsis
             print(f"  Colonne '{col}' :")

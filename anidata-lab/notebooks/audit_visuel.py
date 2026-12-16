@@ -74,7 +74,7 @@ else:
 print("\n--- Graphique 2 : NaN déguisés ---")
 disguised = {}
 for col in anime.columns:
-    if anime[col].dtype == object:
+    if (anime[col].dtype == object or pd.api.types.is_string_dtype(anime[col])):
         count = anime[col].isin(["Unknown", "unknown", "N/A", "-", "None", ""]).sum()
         if count > 0:
             disguised[col] = count

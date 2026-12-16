@@ -45,5 +45,13 @@ ENV/
 
 # MacOS
 .DS_Store
-Projet 23-03/anidata-lab/data/raw/rating_complete.csv
-Projet 23-03/anidata-lab/data/raw/rating_complete.csv
+
+# Données lourdes non versionnées (Kaggle)
+anidata-lab/data/raw/rating_complete.csv
+
+# Sorties du pipeline : elles se régénèrent en quelques secondes depuis data/raw.
+# On ne garde que les deux rapports.
+anidata-lab/output/*
+!anidata-lab/output/.gitkeep
+!anidata-lab/output/rapport_validation.txt
+!anidata-lab/output/rapport_anomalies.json

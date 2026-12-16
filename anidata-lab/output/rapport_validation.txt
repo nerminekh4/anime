@@ -1,13 +1,13 @@
 RAPPORT DE VALIDATION — AniData Lab
 ==================================================
 
-Dataset : output/anime_gold.csv
+Dataset : /home/claude/anime/anidata-lab/output/anime_gold.csv
 Lignes  : 17,562
 Colonnes: 49
 
-Assertions passées  : 17
-Assertions échouées : 1
-Taux de réussite    : 94%
+Assertions passées  : 18
+Assertions échouées : 0
+Taux de réussite    : 100%
 
 ──────────────────────────────────────────────────
 ✅ PASS — Le dataset contient des données
@@ -18,8 +18,7 @@ Taux de réussite    : 94%
 ✅ PASS — Aucun doublon exact
 ✅ PASS — Colonne 'mal_id' sans NaN
 ✅ PASS — Colonne 'name' sans NaN
-❌ FAIL — Colonne 'type' sans NaN
-         37 NaN trouvés
+✅ PASS — Colonne 'type' sans NaN
 ✅ PASS — Taux global de NaN < 30%
          Taux actuel : 16.1%
 ✅ PASS — Scores entre 1 et 10 (hors NaN)
@@ -39,5 +38,5 @@ Taux de réussite    : 94%
 
 ==================================================
 Fichiers exportés :
-  - output/anime_gold_validated.csv
-  - output/anime_gold.json
+  - /home/claude/anime/anidata-lab/output/anime_gold_validated.csv
+  - /home/claude/anime/anidata-lab/output/anime_gold.json

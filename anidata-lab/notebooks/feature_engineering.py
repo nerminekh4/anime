@@ -309,7 +309,7 @@ if duration_col:
             return 1  # Très court
         return minutes if minutes > 0 else np.nan
 
-    if df[duration_col].dtype == object:
+    if (df[duration_col].dtype == object or pd.api.types.is_string_dtype(df[duration_col])):
         df["duration_minutes"] = df[duration_col].apply(parse_duration)
         ok(f"Colonne 'duration_minutes' créée à partir de '{duration_col}'")
     else:

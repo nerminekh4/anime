@@ -7,7 +7,13 @@ import sys
 # ============================================
 # CONFIG
 # ============================================
-OUTPUT_DIR = "/opt/airflow/output"
+# Chemins : /opt/airflow dans le conteneur Airflow, sinon le dossier du projet
+# (on peut forcer avec la variable d'environnement ANIDATA_HOME)
+BASE_DIR = os.environ.get("ANIDATA_HOME") or (
+    "/opt/airflow" if os.path.isdir("/opt/airflow/output")
+    else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+)
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 INPUT_FILE = os.path.join(OUTPUT_DIR, "anime_gold.csv")
 VALIDATED_CSV = os.path.join(OUTPUT_DIR, "anime_gold_validated.csv")
 VALIDATED_JSON = os.path.join(OUTPUT_DIR, "anime_gold.json")

@@ -6,7 +6,13 @@ import sys
 # ============================================
 # CONFIG
 # ============================================
-OUTPUT_DIR = "/opt/airflow/output"
+# Chemins : /opt/airflow dans le conteneur Airflow, sinon le dossier du projet
+# (on peut forcer avec la variable d'environnement ANIDATA_HOME)
+BASE_DIR = os.environ.get("ANIDATA_HOME") or (
+    "/opt/airflow" if os.path.isdir("/opt/airflow/output")
+    else os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+)
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 INPUT_FILE = os.path.join(OUTPUT_DIR, "anime_cleaned.csv")
 GOLD_FILE = os.path.join(OUTPUT_DIR, "anime_gold.csv")
 
@@ -309,7 +315,7 @@ if duration_col:
             return 1  # Très court
         return minutes if minutes > 0 else np.nan
 
-    if df[duration_col].dtype == object:
+    if (df[duration_col].dtype == object or pd.api.types.is_string_dtype(df[duration_col])):
         df["duration_minutes"] = df[duration_col].apply(parse_duration)
         ok(f"Colonne 'duration_minutes' créée à partir de '{duration_col}'")
     else:

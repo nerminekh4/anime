@@ -213,13 +213,21 @@ def nettoyer_anime(**context):
         df.loc[df[score_col] == 0, score_col] = np.nan
         print(f"  ✅ Scores = 0 → NaN : {zeros:,}")
 
+    # 4 bis. Le format (TV, Movie...) est une dimension clé des tableaux de bord.
+    # Les titres en « Unknown » sont des annonces pas encore diffusées : on garde
+    # une catégorie explicite plutôt qu'un NaN (contrôle « type sans NaN »).
+    if "type" in df.columns:
+        n_type = df["type"].isna().sum()
+        df["type"] = df["type"].fillna("Unknown")
+        print(f"  ✅ Formats inconnus gardés en catégorie 'Unknown' : {n_type:,}")
+
     # 5. Correction des types numériques
     num_cols = ["episodes", "ranked", "popularity", "members", "favorites",
                 "watching", "completed", "on_hold", "dropped", "plan_to_watch",
                 "score_10","score_9","score_8","score_7","score_6",
                 "score_5","score_4","score_3","score_2","score_1"]
     for col in num_cols:
-        if col in df.columns and df[col].dtype == object:
+        if col in df.columns and (df[col].dtype == object or pd.api.types.is_string_dtype(df[col])):
             df[col] = pd.to_numeric(df[col], errors="coerce")
 
     # 6. Nettoyage des colonnes texte
@@ -336,7 +344,7 @@ def feature_engineering(**context):
         print(f"  ✅ engagement_ratio créé")
 
     # Feature 8 — Durée en minutes
-    if "duration" in df.columns and df["duration"].dtype == object:
+    if "duration" in df.columns and (df["duration"].dtype == object or pd.api.types.is_string_dtype(df["duration"])):
         def parse_duration(val):
             if pd.isna(val): return np.nan
             val = str(val).lower()
